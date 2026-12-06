@@ -1,0 +1,44 @@
+# Generated runtime data and host environments
+.runtime/
+.venv/
+venv/
+myenv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime databases and logs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+
+# OMNeT++ and native build outputs
+out/
+build/
+results/
+*.sca
+*.vec
+*.vci
+*.o
+*.obj
+*.so
+*.dll
+*.exe
+
+# Local editor and OS state
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local credentials; templates may be versioned
+.env
+.env.*
+!.env.example
+
+# Keep checkpoints, fixture images, source configs and documentation tracked.

@@ -1,0 +1,6 @@
+file,label,fixture_source,intended_objects
+images/normal.jpg,normal,existing demo_normal.jpg,none
+images/person.jpg,person,existing demo_person.jpg,person
+images/vehicle.jpg,vehicle,existing demo_vehicle.jpg,vehicle
+images/animal.jpg,animal,existing demo_animal.jpg,animal
+images/combination.jpg,combination,existing demo_coco_049.jpg,person and horse

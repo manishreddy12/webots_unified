@@ -1,0 +1,9 @@
+param([ValidateSet('live','fixtures','manual')][string]$CameraMode='live')
+$ErrorActionPreference='Stop'
+$demoRoot=$PSScriptRoot
+$projectRoot=Split-Path $demoRoot
+$python=Join-Path $projectRoot 'perimeter_security-main/myenv/Scripts/python.exe'
+$env:PATH="$(Split-Path $python);$env:PATH"
+$env:PERIMETER_CAMERA_MODE=$CameraMode
+$webots=Join-Path ${env:ProgramFiles} 'Webots/msys64/mingw64/bin/webots.exe'
+& $webots --mode=realtime (Join-Path $demoRoot 'worlds/unified_perimeter.wbt')
