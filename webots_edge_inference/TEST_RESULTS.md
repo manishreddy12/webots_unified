@@ -25,9 +25,9 @@ Verified on 7 December 2026 using this application's own `.venv`, services, mode
 
 Times are observations from this laptop run, not device performance guarantees. Simulator log buffering initially delayed the final radio marker beyond database storage; the completed markers were checked after flushing. The checker now allows buffered output to catch up, and run scripts enable Cmdenv autoflush.
 
-## Changes made before testing
+## Scope
 
-Brought the unified demo's controller MQTT heartbeats, dashboard command handling, correlated actuator windows, priority queues, paired retries, correct `app[0]` timing, dynamic WSL application paths and clean-queue startup into this variant. Its requested inference policy is enforced both in the adapter and in cloud processing. Each variant has independent runtime directories and simulator build targets.
+These results apply to this folder's services, models, database and dedicated FLoRA build. Camera and vibration inference are enforced at the edge. See [variant behavior](docs/VARIANT_BEHAVIOR.md) for the policy and [architecture](docs/02_ARCHITECTURE.md) for the data path.
 
 ## Repeat
 

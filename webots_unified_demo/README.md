@@ -1,47 +1,69 @@
-# Unified perimeter security demo
+# Unified Webots perimeter-security demo
 
-Two Webots edge controllers run camera and vibration inference. Compact events pass through FLoRA's simulated LoRa radio network and network server, then a Python adapter sends MQTT results to the existing Flask cloud. The dashboard runs at http://127.0.0.1:8000.
+This project combines edge camera and vibration inference with a simulated LoRa path and a local dashboard. Webots controllers run YOLO11n on camera images and a small CNN on vibration windows. FLoRA simulates transmission through end-device nodes, a radio medium, gateway and network server. The Flask application can verify selected camera results with YOLO11m, then records and displays the results.
 
-The main path has been demonstrated with camera and vibration events stored in the cloud database. Real YOLO11m verification was tested separately after restoring the original offloading policy. This is a functional research prototype; the remaining validation limits are recorded below.
+“Cloud” means the Flask application on the same computer; it is not an internet-hosted service. The LoRa link is simulated; the project does not include physical radio hardware or a production LoRaWAN server.
 
-## Read the documentation
+## Data path
 
-| Guide | Purpose |
-|---|---|
-| [Project overview](prev_files/01_PROJECT_OVERVIEW.md) | Start here: purpose, vocabulary, folder map and current capabilities |
-| [Architecture](prev_files/02_ARCHITECTURE.md) | Component ownership, simulator boundaries and complete data path |
-| [Setup and running](prev_files/03_SETUP_AND_RUN.md) | Prerequisites, installation, five process startup sequence and shutdown |
-| [Events and cloud](prev_files/04_EVENTS_AND_CLOUD.md) | Radio format, sidecar data, MQTT, models and databases |
-| [Operations and troubleshooting](prev_files/05_OPERATIONS.md) | Logs, diagnosis, queues and presentation workflow |
-| [Validation and limitations](prev_files/06_VALIDATION.md) | What passed, what each check proves and what is still unverified |
-| [Dashboard controls](prev_files/11_DASHBOARD_CONTROL.md) | Device readiness, paired scenarios and result correlation |
-| [Development roadmap](prev_files/07_DEVELOPMENT.md) | Code entry points and remaining work |
-| [OMNeT++ and FLoRA](prev_files/08_OMNETPP_AND_FLORA.md) | Engine, modules, bridge hooks, build and recording |
-| [Radio configuration](prev_files/09_LORAWAN_CONFIGURATION.md) | Inspected SF, power, bandwidth, ADR, propagation and limitations |
-| [Physical LoRaWAN mapping](prev_files/10_PHYSICAL_LORAWAN_MAPPING.md) | Hardware correspondence and configuration checklist |
+```mermaid
+flowchart LR
+  W[Webots camera] --> Y[Edge YOLO11n]
+  A[Webots accelerometer] --> V[Edge vibration CNN]
+  Y --> Q[Shared event files]
+  V --> Q
+  Q --> F[FLoRA node → radio → gateway → network server]
+  F --> O[Delivered event file]
+  O --> P[Python adapter]
+  P --> M[MQTT broker]
+  M --> S[Flask cloud]
+  Y -. JPEG over HTTP .-> S
+  S -->|selected camera events| L[YOLO11m]
+  S --> D[SQLite + dashboard]
+  L --> D
+```
 
-The documentation directory is named `prev_files`; it contains the current numbered guides as well as a separate historical `archive`.
+Only compact 36-byte event frames go through FLoRA. Camera images and detection boxes use separate host files and HTTP. See [Architecture and data flow](docs/02_ARCHITECTURE.md) for the complete process diagram and explanation of each queue.
 
-Read guides 1–3 first. Use guides 4–7 when inspecting behavior or developing the project. Documents describe the checked-in implementation as of 6 December 2026. Paths and shell scripts currently target this Windows/WSL machine.
+## Inference policy
 
-## Run the complete application
+| Input | Edge | Local cloud |
+|---|---|---|
+| Camera | YOLO11n at 416 px | YOLO11m at 640 px for person/vehicle summaries and low-confidence detections; other results stay at edge |
+| Vibration | 1D CNN on 64-sample windows | Stores the edge classification |
 
-From `webots_unified_demo`, start all five services with one command:
+## Quick start
+
+Prerequisites: Windows, Webots R2025a, Python, WSL 2 with the `opp_env` distribution, OMNeT++ 6.5.0, INET 4.6.0 and FLoRA 1.3.2. See [Setup and running](docs/03_SETUP_AND_RUN.md) for fresh-machine setup and the five-terminal alternative.
+
+From this folder, create the Python environment:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup_environment.ps1
+```
+
+After WSL and the simulator dependencies are installed, prepare this project's modified FLoRA copy once. Then start all five services and Webots:
 
 ```powershell
 .\.venv\Scripts\python.exe .\run_all.py --camera-mode fixtures --auto-vibration
 ```
 
-The launcher waits for readiness, opens Webots and prints the dashboard URL. Open http://127.0.0.1:8000. Press Ctrl+C in the launcher terminal to stop the run. Service logs are saved in `.runtime/logs/<run>/`.
+Open http://127.0.0.1:8000. Press Ctrl+C in the launcher terminal to stop the services. Use `--camera-mode live` for Webots camera frames or `manual` for keyboard-triggered captures. Fixture mode cycles offline images; it does not move scene objects. Use `--check` for local preflight checks or `--duration 60` for a bounded run.
 
-Use `--camera-mode live` for actual Webots frames or `--camera-mode manual` for hotkeys only. Fixture mode cycles offline images; it does not move scene objects. For local preflight checks use `--check`. For a bounded run add `--duration 60` (seconds after all five services become ready).
+## Guides
 
-Prerequisites and the alternative five-terminal sequence are in [Setup and running](prev_files/03_SETUP_AND_RUN.md).
+- [Project overview](docs/01_PROJECT_OVERVIEW.md)
+- [Architecture and event transfer](docs/02_ARCHITECTURE.md)
+- [Setup and running](docs/03_SETUP_AND_RUN.md)
+- [Event format, queues and cloud schema](docs/04_EVENTS_AND_CLOUD.md)
+- [Logs and troubleshooting](docs/05_OPERATIONS.md)
+- [Validation and limitations](docs/06_VALIDATION.md)
+- [Dashboard controls and paired scenarios](docs/11_DASHBOARD_CONTROL.md)
+- [Development entry points](docs/07_DEVELOPMENT.md)
+- [OMNeT++ and FLoRA](docs/08_OMNETPP_AND_FLORA.md), [radio settings](docs/09_LORAWAN_CONFIGURATION.md), [physical LoRaWAN mapping](docs/10_PHYSICAL_LORAWAN_MAPPING.md)
 
-## Standalone application
+## Logs and known limits
 
-This repository contains its own broker, cloud application, templates/static assets, configuration, three model checkpoints, tests and Python dependency manifest. It no longer reads source, models, environments or databases from another project folder. The cloud creates `perimeter_events.db` here on first startup. Historical records from the older project are not copied.
+The launcher writes one log per service under `.runtime/logs/<run-id>/`. Bridge queues and adapter retry state live under `.runtime/bridge/`; the cloud database is `perimeter_events.db`. These are local runtime files and are ignored by Git. See [Operations](docs/05_OPERATIONS.md) for what each log proves.
 
-The local `.venv` is ignored by Git. On a fresh clone, install a compatible Python runtime and run `powershell -ExecutionPolicy Bypass -File .\setup_environment.ps1`, then use the launcher command above. Webots and the WSL OMNeT++/INET/FLoRA installation remain external software dependencies. Current FLoRA scripts still contain this machine's absolute project paths.
-
-[Archived plans and verification notes](prev_files/archive/) preserve earlier decisions and test records. Their proposed Webots radio gateway and separate Python network server are historical alternatives; use the current architecture and run guide above.
+The radio is simulated, not physical LoRaWAN. FLoRA's installed transmitter has a hardcoded airtime payload length that does not match this 36-byte frame. The vibration model uses synthetic training data. Webots and FLoRA are not lockstep synchronized. The remaining limits and validation scope are in [Validation](docs/06_VALIDATION.md) and [Radio configuration](docs/09_LORAWAN_CONFIGURATION.md).
