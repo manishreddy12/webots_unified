@@ -11,7 +11,7 @@ The records below describe checks already completed for the unified demo. A succ
 | Live paired scenario | Camera and vibration controller heartbeats were online; distinct UUIDs traversed FLoRA, MQTT and the local database | One exercised end-to-end paired path, including camera YOLO11m verification |
 | Camera and vibration models | YOLO11m executed on the paired camera event; CNN result came from the Webots accelerometer window | The exercised inference placements and event storage |
 
-The completed paired scenario is recorded in [Dashboard controls](11_DASHBOARD_CONTROL.md), including its correlation ID and event IDs. Earlier validation notes and observations are preserved in [the archive](archive/README.md); their old event IDs may refer to earlier application databases or policies.
+The completed paired scenario is recorded in [Dashboard controls](11_DASHBOARD_CONTROL.md), including its correlation ID and event IDs. Older validation observations refer to earlier application databases or policies and are not a substitute for the current results above.
 
 ## Repeat the checks
 

@@ -24,7 +24,7 @@ webots_unified_demo/
   flora/             FLoRA bridge installer/update, build and run scripts
   cloud/             Flask app, inference, database and dashboard
   broker/            local MQTT broker
-  docs/              guides, configuration notes and historical archive
+  docs/              current guides and configuration snapshots
   tests/             automated checks
   sample_data/       offline camera fixtures
   run_all.py         starts and supervises the complete demo

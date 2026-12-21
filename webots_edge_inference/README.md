@@ -1,6 +1,6 @@
 # Webots edge-inference demo
 
-This project demonstrates a camera and vibration sensor sending compact results through a simulated LoRa network. Webots controllers run YOLO11n on camera images and a small CNN on vibration windows. The local Flask application stores and displays those results; it does not run YOLO11m. The dashboard and database run on the same computer; “cloud” here does not mean an internet-hosted service.
+This project demonstrates a camera and vibration sensor sending compact results through a simulated LoRa network. Webots controllers run YOLO11n on camera images and a small CNN on vibration windows. The local Flask application stores and displays those results; it does not run YOLO11m. The dashboard and database run on the same computer; "cloud" here does not mean an internet-hosted service.
 
 ## Data path
 
@@ -10,7 +10,7 @@ flowchart LR
   A[Webots accelerometer] --> V[Edge vibration CNN]
   Y --> Q[Shared event files]
   V --> Q
-  Q --> F[FLoRA node → radio → gateway → network server]
+  Q --> F[FLoRA node, radio, gateway and network server]
   F --> O[Delivered event file]
   O --> P[Python adapter]
   P --> M[MQTT broker]
@@ -27,6 +27,12 @@ The 36-byte event frame travels through FLoRA. Images and bounding boxes use sep
 |---|---|---|
 | Camera | YOLO11n at 416 px; final result | Stores and annotates the edge result; no YOLO11m |
 | Vibration | 1D CNN; final result | Stores the edge result |
+
+## How to read the docs
+
+Start with [Project overview](docs/01_PROJECT_OVERVIEW.md), then read [Architecture and data flow](docs/02_ARCHITECTURE.md) from its diagram through the numbered queue steps. This is the quickest way to understand what runs in Webots, what crosses FLoRA, and what reaches the cloud.
+
+Next read [Setup and running](docs/03_SETUP_AND_RUN.md), then [Events and cloud](docs/04_EVENTS_AND_CLOUD.md) and [Operations](docs/05_OPERATIONS.md). The FLoRA and radio guides explain simulator internals and limits. For a comparison with the other folders, read their README inference tables and architecture diagrams: this project runs both models at the edge, the cloud project runs camera inference in the cloud, and the unified project selectively offloads camera events.
 
 ## Quick start
 

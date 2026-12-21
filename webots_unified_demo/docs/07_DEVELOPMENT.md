@@ -29,4 +29,4 @@ The installer uses source-text replacements against FLoRA 1.3.2. It is version-s
 6. Synchronize geometry or explicitly map Webots positions to FLoRA coordinates. Run reproducible radio experiments for range, loss, collisions and offered load.
 7. Profile actual hardware/inference/communication energy before implementing SCI-aware offloading. Keep measured results separate from descriptive device profiles.
 
-Update [Validation](06_VALIDATION.md) with the command, version, fresh event IDs, observations and remaining limits after each milestone. Keep the current README and run guide authoritative; preserve historical proposals under `docs/archive`.
+Update [Validation](06_VALIDATION.md) with the command, version, fresh event IDs, observations and remaining limits after each milestone. Keep the current README and run guide authoritative.

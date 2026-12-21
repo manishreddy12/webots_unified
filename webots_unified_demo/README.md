@@ -2,7 +2,7 @@
 
 This project combines edge camera and vibration inference with a simulated LoRa path and a local dashboard. Webots controllers run YOLO11n on camera images and a small CNN on vibration windows. FLoRA simulates transmission through end-device nodes, a radio medium, gateway and network server. The Flask application can verify selected camera results with YOLO11m, then records and displays the results.
 
-“Cloud” means the Flask application on the same computer; it is not an internet-hosted service. The LoRa link is simulated; the project does not include physical radio hardware or a production LoRaWAN server.
+"Cloud" means the Flask application on the same computer; it is not an internet-hosted service. The LoRa link is simulated; the project does not include physical radio hardware or a production LoRaWAN server.
 
 ## Data path
 
@@ -12,7 +12,7 @@ flowchart LR
   A[Webots accelerometer] --> V[Edge vibration CNN]
   Y --> Q[Shared event files]
   V --> Q
-  Q --> F[FLoRA node → radio → gateway → network server]
+  Q --> F[FLoRA node, radio, gateway and network server]
   F --> O[Delivered event file]
   O --> P[Python adapter]
   P --> M[MQTT broker]
@@ -31,6 +31,12 @@ Only compact 36-byte event frames go through FLoRA. Camera images and detection 
 |---|---|---|
 | Camera | YOLO11n at 416 px | YOLO11m at 640 px for person/vehicle summaries and low-confidence detections; other results stay at edge |
 | Vibration | 1D CNN on 64-sample windows | Stores the edge classification |
+
+## How to read the docs
+
+Start with [Project overview](docs/01_PROJECT_OVERVIEW.md), then read [Architecture and data flow](docs/02_ARCHITECTURE.md) from its diagrams through the numbered queue steps. This explains the two paths: compact results pass through FLoRA, while images and controller commands use separate HTTP/MQTT paths.
+
+Next read [Setup and running](docs/03_SETUP_AND_RUN.md), [Events and cloud](docs/04_EVENTS_AND_CLOUD.md), then [Operations](docs/05_OPERATIONS.md). Use [Dashboard controls](docs/11_DASHBOARD_CONTROL.md) for readiness and paired commands, and the FLoRA/radio guides for simulator details. To compare this architecture with the other project folders, read their README inference tables and architecture diagrams.
 
 ## Quick start
 

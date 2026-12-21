@@ -24,7 +24,7 @@ webots_edge_inference/
   flora/             FLoRA bridge installer, build and run scripts
   cloud/             Flask app, database and dashboard
   broker/            local MQTT broker
-  docs/              guides, configuration notes and historical archive
+  docs/              current guides and configuration snapshots
   tests/             automated checks and live dashboard checker
   sample_data/       offline camera fixtures
   run_all.py         starts and supervises the complete demo

@@ -1,4 +1,4 @@
-# Python bytecode and tool caches
+﻿# Python bytecode and tool caches
 **/__pycache__/
 *.py[cod]
 *.pyd
@@ -58,3 +58,4 @@ dist/
 !/webots_cloud_inference/
 !/webots_edge_inference/
 !/webots_unified_demo/
+/local_archive/
