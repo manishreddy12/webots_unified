@@ -1,44 +1,60 @@
-# Generated runtime data and host environments
-.runtime/
-.venv/
-venv/
-myenv/
-__pycache__/
+# Python bytecode and tool caches
+**/__pycache__/
 *.py[cod]
-.pytest_cache/
-.coverage
+*.pyd
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
 htmlcov/
 
-# Runtime databases and logs
+# Virtual environments
+**/.venv/
+**/venv/
+**/myenv/
+
+# Generated runtime databases, logs, and temporary files
 *.db
-*.db-shm
-*.db-wal
+*.db-*
 *.sqlite
 *.sqlite3
 *.log
+logs/
+**/logs/
+.tmp*/
+**/.tmp*/
+*.tmp
 
-# OMNeT++ and native build outputs
-out/
-build/
-results/
-*.sca
-*.vec
-*.vci
-*.o
-*.obj
-*.so
-*.dll
-*.exe
-
-# Local editor and OS state
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Local credentials; templates may be versioned
+# Local secrets and environment overrides
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Keep checkpoints, fixture images, source configs and documentation tracked.
+# IDE and operating-system files
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Packaging/build output
+build/
+dist/
+*.egg-info/
+
+# Keep required demo artifacts tracked:
+# - perimeter_security_demo/yolo11n.pt and yolo11m.pt
+# - perimeter_security_demo/cloud/static/*.jpg
+# - perimeter_security_previous_demo/data/*.csv and metadata.json
+# - perimeter_security_previous_demo/models/*.npz and evaluation.json
+
+
+# Repository boundary: track only the three Webots projects below.
+/*
+!/.gitignore
+!/webots_cloud_inference/
+!/webots_edge_inference/
+!/webots_unified_demo/

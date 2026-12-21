@@ -1,3 +1,0 @@
-numpy>=2,<3
-ultralytics>=8.4,<9
-paho-mqtt>=2.1,<3
