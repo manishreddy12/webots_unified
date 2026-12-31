@@ -55,7 +55,7 @@ s=s[:pos]+'    string perimeterHex;\n'+s[pos:]; p.write_text(s)
 p=target/'src/LoRaApp/SimpleLoRaApp.cc'
 s=p.read_text().replace('#include "SimpleLoRaApp.h"', '#include "SimpleLoRaApp.h"\n#include "PerimeterBridge.h"')
 s=s.replace('            sendJoinRequest();','            sendJoinRequest();')
-s=s.replace('    auto pktRequest = new Packet("DataFrame");','    auto hex = perimeter::take(getParentModule()->getIndex()+1);\n    if (hex.empty()) return;\n    EV_WARN << "[flora-edge-tx] payload=" << hex << endl;\n    auto pktRequest = new Packet("DataFrame");')
+s=s.replace('    auto pktRequest = new Packet("DataFrame");','    auto hex = perimeter::take(getParentModule()->getIndex()+1);\n    if (hex.empty()) return;\n    EV_WARN << "[flora-edge-tx] protocol=simulated-LoRaApp packet=1 payload_bytes=" << hex.size()/2 << " payload_hex=" << hex << endl;\n    auto pktRequest = new Packet("DataFrame");')
 s=s.replace('payload->setChunkLength(B(par("dataSize").intValue()));','payload->setChunkLength(B(hex.size()/2));\n    payload->setPerimeterHex(hex.c_str());')
 p.write_text(s)
 p=target/'src/LoRa/NetworkServerApp.cc'
@@ -65,7 +65,7 @@ s=s.replace(needle,'''    auto copy = pkt->dup();
     copy->removeAtFront<LoRaMacFrame>();
     auto app = copy->peekAtFront<LoRaAppPacket>();
     perimeter::output(app->getPerimeterHex());
-    EV_WARN << "[flora-network-delivered] payload=" << app->getPerimeterHex() << endl;
+    EV_WARN << "[flora-network-delivered] protocol=simulated-LoRaApp packet=1 payload_bytes=" << app->getPerimeterHex().size()/2 << " payload_hex=" << app->getPerimeterHex() << endl;
     delete copy;
 '''+needle)
 p.write_text(s)

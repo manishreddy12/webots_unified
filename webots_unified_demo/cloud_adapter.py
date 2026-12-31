@@ -95,7 +95,7 @@ def main():
             for path in sorted(output.glob('*.pkt')):
                 try:
                     event=decode(path.read_text())
-                    print(f"[network-rx] source=flora-network-server event={event['event_id']} device={event['device']} bytes=36",flush=True)
+                    print(f"[network-rx] protocol=FLoRA-spool->adapter packet=1 source=flora-network-server event={event['event_id']} device={event['device']} payload_bytes=36 payload_hex={path.read_text().strip()}",flush=True)
                     if db.execute('SELECT 1 FROM delivered WHERE id=?',(event['event_id'],)).fetchone():
                         path.unlink(); continue
                     meta_path=SPOOL/'metadata'/f"{event['event_id']}.json"
@@ -103,13 +103,15 @@ def main():
                     payload=cloud_payload(event,meta,args.image_base)
                     print(f"[network-decode] event={event['event_id']} class={event['classification']} location={payload.get('offload',{}).get('selected_location','vibration')}",flush=True)
                     topic=f"perimeter/edge/{'simulated-edge-01' if event['device']==1 else 'vibration-edge-01'}/result"
-                    info=client.publish(topic,json.dumps(payload),qos=1)
+                    wire_payload=json.dumps(payload,separators=(',',':'))
+                    print(f"[adapter-mqtt-tx] protocol=MQTT-3.1.1/TCP packet=1 event={event['event_id']} topic={topic} qos=1 payload_bytes={len(wire_payload.encode('utf-8'))} payload={wire_payload}",flush=True)
+                    info=client.publish(topic,wire_payload,qos=1)
                     info.wait_for_publish(timeout=10)
                     if not info.is_published():
                         continue
                     db.execute('INSERT INTO delivered VALUES (?,?)',(event['event_id'],json.dumps(payload))); db.commit()
                     path.unlink()
-                    print(f"[network-mqtt] event={event['event_id']} topic={topic}",flush=True)
+                    print(f"[network-mqtt] protocol=MQTT-3.1.1/TCP packet=1 event={event['event_id']} topic={topic} qos=1 publish_ack=received",flush=True)
                 except (ValueError, OSError, RuntimeError) as exc:
                     print(f'[adapter-error] file={path.name} error={exc}',flush=True)
             retry_paired_uplinks(db)

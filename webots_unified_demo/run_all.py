@@ -71,6 +71,7 @@ def main():
     processes = []
     handles = []
     readers = []
+    console_lock = threading.Lock()
     flora_attempted = False
     flora_script = None
     manifest = logs / 'processes.json'
@@ -85,6 +86,13 @@ def main():
                 for line in process.stdout:
                     handle.write(line)
                     handle.flush()
+                    # Mirror the exact service output live while preserving per-service files.
+                    decoded = line.decode('utf-8', errors='replace')
+                    with console_lock:
+                        sys.stdout.write(f'[{name}] {decoded}')
+                        if not decoded.endswith('\n'):
+                            sys.stdout.write('\n')
+                        sys.stdout.flush()
         reader = threading.Thread(target=capture, daemon=True)
         reader.start()
         readers.append(reader)

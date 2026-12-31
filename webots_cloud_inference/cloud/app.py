@@ -298,6 +298,7 @@ def load_image(image_url: str) -> np.ndarray:
     """Download one JPEG/PNG URL and decode it into OpenCV BGR pixels."""
     response = requests.get(image_url, timeout=10)
     response.raise_for_status()
+    print(f"[cloud-http-rx] protocol=HTTP method=GET url={image_url} status={response.status_code} payload_bytes={len(response.content)}", flush=True)
     image = cv2.imdecode(np.frombuffer(response.content, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError(f"Could not decode image from {image_url}")
@@ -435,7 +436,9 @@ def on_mqtt_disconnect(client, userdata, disconnect_flags, reason_code, properti
 def on_mqtt_message(client, userdata, message) -> None:
     """Route retained statuses, Edge-2 vibration payloads, and Edge-1 RGB results."""
     try:
-        payload = json.loads(message.payload.decode("utf-8"))
+        raw_payload = bytes(message.payload)
+        print(f"[cloud-mqtt-rx] protocol=MQTT-3.1.1/TCP packet=1 topic={message.topic} qos={message.qos} retained={bool(message.retain)} payload_bytes={len(raw_payload)} payload={raw_payload.decode('utf-8',errors='replace')}", flush=True)
+        payload = json.loads(raw_payload.decode("utf-8"))
         if message.topic.startswith("perimeter/status/"):
             with status_lock:
                 component_status[message.topic.split("/")[2]] = payload

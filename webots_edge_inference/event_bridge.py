@@ -27,7 +27,11 @@ def emit(device, label, confidence, rms=0., peak=0., metadata=None, event_id=Non
     temp = folder / f'{prefix}{event_id}.tmp'
     temp.write_text(data.hex(), encoding='ascii')
     temp.replace(folder / f'{prefix}{event_id}.pkt')
-    print(f'[edge-tx] device={device} event={event_id} class={label} bytes={len(data)}', flush=True)
+    decoded = decode(data.hex())
+    print(f'[edge-tx] protocol=local-spool->FLoRA-LoRaApp packet=1 event={event_id} '
+          f'device={device} payload_bytes={len(data)} payload_hex={data.hex()} '
+          f'fields={json.dumps(decoded,separators=(",",":"))} metadata_sidecar_bytes='
+          f'{len(json.dumps(metadata or {},separators=(",",":" )).encode("utf-8"))}', flush=True)
     return event_id
 
 def decode(text):

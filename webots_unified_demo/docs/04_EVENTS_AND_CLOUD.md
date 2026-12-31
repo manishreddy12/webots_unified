@@ -36,6 +36,22 @@ Input and output packet producers write temporary files and rename them to `.pkt
 
 The adapter suppresses routine duplicate UUID publications using its SQLite ledger. MQTT QoS 1 acknowledges broker receipt; it is not an acknowledgement that Flask stored the event. Image-fetch or cloud-processing failures after publication do not currently trigger application-level retry. A crash between publication and ledger commit can still produce duplicates.
 
+## Transport logging for SCI work
+
+The unified demo prints one trace record per application event boundary:
+
+| Log prefix | Boundary and logged data |
+|---|---|
+| `[edge-tx]` | Edge to local FLoRA input spool: protocol label, one application frame, 36-byte binary frame as hex, decoded fields, and metadata sidecar byte count. The sidecar itself is not radio payload. |
+| `[flora-edge-tx]` | FLoRA node application send: simulated LoRa application payload size (36 bytes) and hex. |
+| `[flora-network-delivered]` | FLoRA network-server application delivery: same payload size and hex, after simulated radio delivery. |
+| `[network-rx]` | Python adapter reads the network-server output frame and its 36-byte size. |
+| `[adapter-mqtt-tx]` | Adapter to MQTT broker: MQTT 3.1.1 over TCP, topic, QoS 1, compact JSON byte count and complete JSON payload. |
+| `[cloud-mqtt-rx]` | Cloud subscriber receives the MQTT application message: topic, QoS, retained flag, byte count and complete JSON payload. |
+| `[cloud-http-rx]` | Cloud fetches the camera image URL over HTTP: status and response body byte count. Image bytes are not printed. |
+
+`packet=1` means one application frame or MQTT publish message at that log point. It does not count TCP segments, Ethernet/Wi-Fi frames, LoRa PHY symbols, retransmissions below the application layer, or MQTT control packets. FLoRA logs are emitted by hooks created through `flora/install_bridge.py`; regenerate and rebuild the isolated FLoRA copy to pick up changes. The current simulated frame byte count is an application chunk size, not proof of a physical LoRa packet size. For SCI calculations based on actual network packet counts or wire bytes, capture the relevant interfaces (and report capture point, link-layer overhead, retransmission treatment, and simulator assumptions) alongside these application logs.
+
 ## Cloud interface
 
 The adapter publishes camera results to `perimeter/edge/simulated-edge-01/result` and vibration results to `perimeter/edge/vibration-edge-01/result`. The local broker uses TCP port 1883. The cloud subscribes to `perimeter/edge/+/result` and handles both result types.

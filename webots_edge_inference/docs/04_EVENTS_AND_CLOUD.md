@@ -34,6 +34,10 @@ Bridge queues are under this project's `.runtime/bridge` unless `PERIMETER_SPOOL
 
 Writers rename temporary files to `.pkt` so readers do not see partially written events. FLoRA removes an input file when it takes it for transmission. Regular events have one attempt. Paired commands use priority files and bounded retry state. MQTT QoS 1 means the broker received a publication; it does not prove that Flask stored the event. A matching cloud database row is stronger confirmation.
 
+Transport logs are printed live and included in `adapter.log`, `flora.log`, `cloud.log`, and `webots.log` under each `.runtime/logs/<run-id>/` directory. `[edge-tx]` records the 36-byte frame as hex plus decoded fields. `[flora-edge-tx]` and `[flora-network-delivered]` record the same simulated LoRa application payload. `[network-rx]` records the FLoRA output frame. `[adapter-mqtt-tx]` and `[cloud-mqtt-rx]` record the complete MQTT JSON, topic, QoS, and UTF-8 payload byte count. `[cloud-http-rx]` records image fetch status and response body size.
+
+The `packet=1` field counts one application frame or MQTT publish, not TCP segments or physical link frames. The 36-byte radio frame excludes host-side image metadata; image evidence is served separately over HTTP. Rebuild each bridge-enabled FLoRA copy after applying `flora/install_bridge.py` changes. Use a packet capture and state link overhead/retransmission assumptions for wire-level SCI packet counts.
+
 ## MQTT and cloud payload
 
 The adapter publishes camera events to `perimeter/edge/simulated-edge-01/result` and vibration events to `perimeter/edge/vibration-edge-01/result`. The broker listens on TCP 1883. The cloud subscribes to `perimeter/edge/+/result`.

@@ -2,17 +2,19 @@
 
 ## Where logs are written
 
-`run_all.py` creates `.runtime/logs/<timestamp>-<run-id>/`. It writes one file per process (`broker.log`, `cloud.log`, `adapter.log`, `flora.log`, `webots.log`) and a `processes.json` file with process IDs. These logs are local and ignored by Git. If a service exits, the launcher prints the path to its log.
+`run_all.py` mirrors each service's output live in the launcher terminal with a service prefix, and saves the unprefixed output to `.runtime/logs/<timestamp>-<run-id>/`. It writes one file per process (`broker.log`, `cloud.log`, `adapter.log`, `flora.log`, `webots.log`) and a `processes.json` file with process IDs. These logs are local and ignored by Git. The launcher prints the log directory at startup and shutdown.
 
 For one event, search the same UUID through these messages:
 
 ```text
 [webots-edge-1] ...                    camera capture (not detector inference in this variant)
-[edge-tx] device=1 event=<UUID> ...    controller wrote a compact event
-[flora-edge-tx] payload=<hex>          FLoRA node took the event
-[flora-network-delivered] payload=...  FLoRA server accepted a radio delivery
-[network-rx] source=flora-network-server event=<UUID> ...
-[network-mqtt] event=<UUID> ...        broker acknowledged adapter publication
+[edge-tx] ... payload_hex=...           controller wrote a compact event
+[flora-edge-tx] ... payload_hex=...     FLoRA node took the event
+[flora-network-delivered] ...           FLoRA server accepted a radio delivery
+[network-rx] ... payload_hex=...        adapter read the delivered frame
+[adapter-mqtt-tx] ... payload=...       adapter sent JSON to MQTT broker
+[cloud-mqtt-rx] ... payload=...         cloud received MQTT JSON
+[cloud-http-rx] ... payload_bytes=...   cloud fetched camera evidence over HTTP
 [cloud-inference] model=YOLO11m ...    cloud ran camera inference
 [cloud] ...                            cloud processed/stored the event
 ```
